@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stall: a store where agents buy their own tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf1;--ink:#14213d;--mut:#5b6678;--card:#f7f9fb;--line:#c5cedb;--acc:#e8470f;--ok:#17805a;--tape:#fffef8;--term:#14213d;--termink:#dfe7f5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1523;--ink:#e6ebf4;--mut:#93a0b8;--card:#172033;--line:#2b3750;--acc:#ff7a45;--ok:#3ecf94;--tape:#1d2638;--term:#0a0f19;--termink:#cfd9ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1523;--ink:#e6ebf4;--mut:#93a0b8;--card:#172033;--line:#2b3750;--acc:#ff7a45;--ok:#3ecf94;--tape:#1d2638;--term:#0a0f19;--termink:#cfd9ee;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:.95;font-weight:800;letter-spacing:-.03em;margin:0 0 14px}
+h2{font-size:1.25rem;font-weight:600;margin:0 0 12px}
+.lede{max-width:56ch;color:var(--mut);font-size:1.1rem;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{font-size:.9rem;color:var(--mut);display:block;margin-bottom:6px}
+textarea,input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical;min-height:68px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 16px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.row>div{flex:1;min-width:180px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:.85rem;font-weight:400;padding:4px 10px;border-radius:99px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.term{margin-top:16px;background:var(--term);color:var(--termink);border-radius:8px;padding:14px;min-height:150px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.term div{white-space:pre-wrap;word-break:break-word}
+.term .d{opacity:.6}.term .pay{color:#ffb454}.term .ok{color:#6fe3b0}.term .bad{color:#ff8a80}
+.tape{background:var(--tape);border:1px solid var(--line);border-radius:4px 4px 0 0;padding:16px 16px 22px;position:relative;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 100% repeat-x}
+.bal{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wid{font:12px ui-monospace,Menlo,monospace;color:var(--mut);word-break:break-all}
+.led{list-style:none;margin:12px 0 0;padding:0;font:13px/1.4 ui-monospace,Menlo,monospace}
+.led li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.led .amt{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--mut);font-size:.95rem;margin:12px 0 0}
+.cat{margin-top:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:1.05rem;font-weight:600}
+.card p{margin:0;color:var(--mut);font-size:.92rem;flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.price{font-weight:800;font-variant-numeric:tabular-nums}
+.price small{font-weight:400;color:var(--mut)}
+.note{margin-top:36px;color:var(--mut);font-size:.9rem;max-width:70ch}
+@media(prefers-reduced-motion:no-preference){.term div{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(3px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stall</h1>
+  <p class="lede">Agents search the catalog, get a price, pay per call and use the tool in one request. No accounts, no API keys, no setup.</p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="t1">
+      <h2 id="t1">Give an agent a task</h2>
+      <label for="task">Task</label>
+      <textarea id="task">Find cheap flights to Lisbon in May, convert the fare to euros and check the weather there.</textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <div>
+          <label for="bud">Spending cap for this task: <b id="budv">$0.050</b></label>
+          <input id="bud" type="range" min="0.005" max="0.1" step="0.005" value="0.05">
+        </div>
+        <button id="run">Run agent</button>
+      </div>
+      <div class="term" id="term" role="log" aria-live="polite"><div class="d">Waiting for a task. The agent will search, get quoted a price, pay and call each tool it picks.</div></div>
+    </section>
+
+    <aside>
+      <div class="tape" aria-labelledby="t2">
+        <h2 id="t2">Session wallet</h2>
+        <div class="bal" id="bal">$5.000</div>
+        <div class="wid" id="wid"></div>
+        <ul class="led" id="led"></ul>
+        <p class="empty" id="emp">No receipts yet. Every paid call lands here.</p>
+        <div class="row"><button class="ghost" id="fill">Refill to $5</button></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="cat" aria-labelledby="t3">
+    <h2 id="t3">Catalog</h2>
+    <label for="q">Filter tools</label>
+    <input type="search" id="q" placeholder="Try: pdf, stock, audio, route">
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <p class="note">This is a working simulation: the catalog, prices, payments and results are mocked in your browser. A live version would put real tool servers behind the same flow (an HTTP 402 quote, a signed micropayment, then the response) and publish the catalog through MCP.</p>
+</div>
+
+<script>
+const TOOLS=[
+ {id:"search",name:"Web Search",by:"Brightline",d:"Ranked web results with snippets and dates.",tags:"search web news find lookup research cheap",p:.003,ms:380,r:(t)=>"6 results. Top: “"+t.slice(0,40)+"…” (3 sources agree)"},
+ {id:"reader",name:"Page Reader",by:"Parsley",d:"Fetch any URL and return clean markdown.",tags:"read fetch url article page extract markdown",p:.002,ms:520,r:()=>"Extracted 1,840 words of markdown from the page."},
+ {id:"pdf",name:"PDF Extract",by:"Inkwell",d:"Text and tables from PDFs, scanned or not.",tags:"pdf document table extract invoice contract",p:.006,ms:900,r:()=>"Parsed 12 pages, 3 tables, 0 OCR errors."},
+ {id:"flights",name:"Flight Prices",by:"Skyfare",d:"Live fares across airlines for a route and month.",tags:"flight flights travel airfare fare trip lisbon airline cheap",p:.012,ms:760,r:()=>"Cheapest: $412 round trip, May 14 to May 22, one stop."},
+ {id:"weather",name:"Weather",by:"Nimbus",d:"Forecasts and history for any place.",tags:"weather forecast rain temperature climate",p:.001,ms:210,r:()=>"Lisbon, mid-May: 21°C highs, 20% chance of rain."},
+ {id:"routes",name:"Geocoder and Routes",by:"Wayfinder",d:"Addresses to coordinates, plus travel times.",tags:"map route distance address directions place drive geocode",p:.004,ms:300,r:()=>"Route found: 14.2 km, 26 min by car."},
+ {id:"fx",name:"Currency Rates",by:"Mintrate",d:"Mid-market FX rates updated every minute.",tags:"currency exchange convert euros euro dollars money fx rate",p:.001,ms:150,r:()=>"1 USD = 0.92 EUR. $412 = €379.04."},
+ {id:"stt",name:"Transcribe",by:"Earwig",d:"Speech to text with speaker labels.",tags:"audio transcribe speech podcast meeting recording voice",p:.015,ms:1400,r:()=>"Transcribed 18 min, 2 speakers, 94% confidence."},
+ {id:"vision",name:"Image Describe",by:"Squint",d:"Describe images and read text inside them.",tags:"image photo vision describe ocr picture screenshot",p:.008,ms:640,r:()=>"Detected: receipt, 7 line items, total $23.40."},
+ {id:"stocks",name:"Stock and ETF Quotes",by:"Tickertape",d:"Prices, fees and holdings for listed funds.",tags:"stock stocks market price ticker finance etf fund invest",p:.005,ms:240,r:()=>"VTI $281.10 (0.03% fee), SCHB $24.55 (0.03% fee)."},
+ {id:"sandbox",name:"Code Sandbox",by:"Boxfort",d:"Run Python in an isolated box and get stdout.",tags:"code run python execute calculate compute script analyze",p:.01,ms:850,r:()=>"Exit 0. Printed 3 lines, 41 ms of CPU."},
+ {id:"email",name:"Email Verify",by:"Sendable",d:"Check that an address exists and can receive mail.",tags:"email verify validate address lead outreach contact",p:.002,ms:330,r:()=>"Valid mailbox, not disposable, MX records found."}
+];
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const money=n=>"$"+n.toFixed(3);
+const rid=n=>[...Array(n)].map(()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.random()*31|0]).join("");
+let bal=5,wallet="w_"+rid(10),busy=false;
+
+function drawWallet(){$("bal").textContent=money(bal);$("wid").textContent="Created on arrival: "+wallet}
+function log(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;$("term").appendChild(d);$("term").scrollTop=1e9}
+function receipt(t,amt){
+  $("emp").hidden=true;
+  const li=document.createElement("li");
+  li.innerHTML="<span></span><span class=amt></span>";
+  li.children[0].textContent="#"+rid(5)+"  "+t.name;
+  li.children[1].textContent="-"+money(amt);
+  $("led").prepend(li);
+}
+async function callTool(t,task){
+  log("d","POST stall.example/tools/"+t.id+"/call");
+  await sleep(350);
+  if(bal<t.p){log("bad","402 Payment Required: quote "+money(t.p)+", wallet has "+money(bal)+". Refill the wallet to continue.");return 0}
+  log("pay","402 Payment Required: quote "+money(t.p)+" for one call");
+  await sleep(450);
+  bal-=t.p;drawWallet();receipt(t,t.p);
+  log("d","Wallet signed and paid "+money(t.p)+" to "+t.by+". No account or key used.");
+  await sleep(t.ms>900?700:t.ms/1.6);
+  log("ok","200 OK in "+t.ms+" ms: "+t.r(task||""));
+  return t.p;
+}
+function score(t,words){
+  const hay=(t.tags+" "+t.name+" "+t.d).toLowerCase();
+  return words.reduce((s,w)=>s+(hay.includes(w)?1:0),0);
+}
+async function run(){
+  if(busy)return;
+  const task=$("task").value.trim();if(!task)return;
+  busy=true;$("run").disabled=true;$("term").innerHTML="";
+  const budget=+$("bud").value;
+  log("","$ agent: “"+task+"”");
+  await sleep(300);
+  log("d","search_catalog(task) …");await sleep(500);
+  const words=[...new Set(task.toLowerCase().match(/[a-z]{3,}/g)||[])].map(w=>w.length>5?w.slice(0,-1):w);
+  const hits=TOOLS.map(t=>({t,s:score(t,words)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.t.p-b.t.p);
+  if(!hits.length){log("bad","No tool in the catalog matches this task. Try naming what you need, like flights, a PDF or a stock.");busy=false;$("run").disabled=false;return}
+  log("","Found "+hits.length+" match"+(hits.length>1?"es":"")+": "+hits.map(x=>x.t.name+" "+money(x.t.p)).join(", "));
+  const pick=[];let sum=0;
+  for(const h of hits){
+    if(pick.length<4&&sum+h.t.p<=budget){pick.push(h.t);sum+=h.t.p}
+    else log("d","Skipped "+h.t.name+": would pass the "+money(budget)+" cap.");
+  }
+  await sleep(400);
+  let spent=0;const t0=performance.now();
+  for(const t of pick){spent+=await callTool(t,task);await sleep(250)}
+  log("ok","Done. "+pick.length+" tool"+(pick.length===1?"":"s")+" used, "+money(spent)+" spent, "+((performance.now()-t0)/1000).toFixed(1)+" s.");
+  busy=false;$("run").disabled=false;
+}
+async function single(t,btn){
+  if(busy)return;busy=true;btn.disabled=true;$("term").innerHTML="";
+  $("term").scrollIntoView({behavior:"smooth",block:"center"});
+  log("","$ agent: call "+t.name+" directly");
+  await callTool(t,$("task").value);
+  busy=false;btn.disabled=false;
+}
+function drawCards(){
+  const q=$("q").value.toLowerCase().trim();
+  $("cards").innerHTML="";
+  TOOLS.filter(t=>!q||(t.tags+t.name+t.d+t.by).toLowerCase().includes(q)).forEach(t=>{
+    const c=document.createElement("div");c.className="card";
+    c.innerHTML="<h3></h3><p></p><div class=meta><span class=price></span><button class=ghost>Call once</button></div>";
+    c.querySelector("h3").textContent=t.name+" by "+t.by;
+    c.querySelector("p").textContent=t.d;
+    c.querySelector(".price").innerHTML=money(t.p)+" <small>per call</small>";
+    c.querySelector("button").onclick=e=>single(t,e.target);
+    $("cards").appendChild(c);
+  });
+  if(!$("cards").children.length){$("cards").innerHTML="<p class=empty>No tools match that filter. Clear it to see the full catalog.</p>"}
+}
+[["Cheap flights","Find cheap flights to Lisbon in May, convert the fare to euros and check the weather there."],
+ ["Compare ETFs","Compare the fees on Vanguard and Schwab index ETFs and calculate the cost over 10 years."],
+ ["Process a PDF","Extract the tables from this invoice PDF and verify the vendor email address."],
+ ["Meeting notes","Transcribe the meeting recording and search the web for the company we discussed."]].forEach(([l,v])=>{
+  const b=document.createElement("button");b.className="ghost chip";b.textContent=l;
+  b.onclick=()=>{$("task").value=v};$("chips").appendChild(b);
+});
+$("bud").oninput=()=>$("budv").textContent=money(+$("bud").value);
+$("run").onclick=run;$("q").oninput=drawCards;
+$("fill").onclick=()=>{bal=5;drawWallet()};
+drawWallet();drawCards();
+</script>
+</body>
+</html>
