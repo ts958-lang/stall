@@ -24,7 +24,7 @@ from typing import Callable, List, Optional
 
 START_BALANCE = Decimal("5.000")
 DEFAULT_CAP = Decimal("0.050")
-
+STOPWORDS = {"and", "the", "for", "with", "this", "that", "from", "check", "there"}
 
 @dataclass(frozen=True)
 class Tool:
