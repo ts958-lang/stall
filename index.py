@@ -155,11 +155,11 @@ def call_tool(tool: Tool, task: str, wallet: Wallet, con: Console) -> Decimal:
 
 def keywords(task: str) -> List[str]:
     words = dict.fromkeys(re.findall(r"[a-z]{3,}", task.lower()))
-    return [w[:-1] if len(w) > 5 else w for w in words]
+    return [w[:-1] if len(w) > 5 else w for w in words if w not in STOPWORDS]
 
 
 def score(tool: Tool, words: List[str]) -> int:
-    hay = f"{tool.tags} {tool.name} {tool.desc}".lower()
+    hay = f"{tool.tags} {tool.name}".lower()
     return sum(w in hay for w in words)
 
 
