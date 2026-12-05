@@ -180,13 +180,13 @@ def run_agent(task: str, cap: Decimal, wallet: Wallet, con: Console) -> None:
     picked: List[Tool] = []
     total = Decimal(0)
     for tool, _ in hits:
-        if len(picked) < 4 and total + tool.price <= cap:
+        if len(picked) >= 4:
+            con.log("d", f"Skipped {tool.name}: the agent buys at most 4 tools per task.")
+        elif total + tool.price > cap:
+            con.log("d", f"Skipped {tool.name}: would pass the {money(cap)} cap.")
+        else:
             picked.append(tool)
             total += tool.price
-        else:
-            con.log("d", f"Skipped {tool.name}: would pass the {money(cap)} cap.")
-    con.sleep(0.4)
-    start, spent = time.perf_counter(), Decimal(0)
     for tool in picked:
         spent += call_tool(tool, task, wallet, con)
         con.sleep(0.25)
